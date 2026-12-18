@@ -1,48 +1,63 @@
 # Space Weather & Satellite Solar Array Telemetry Analytics
 
-Course challenge for **307 خوارزميات تحليل البيانات (Data Analysis and Algorithms)**.
+**Course:** 307 Data Analysis and Algorithms
+**Challenge:** Space Weather & Satellite Solar Array Telemetry Analytics (May 2024)
 
-A CubeSat carries two body-mounted solar panels. The notebook asks how much power the array produces, whether the
-observed production matches what the array should produce, and whether the space environment itself changes the
-output during the strong geomagnetic storm of May 2024.
+## Team
 
-## Datasets
-
-Both files were supplied with the challenge and are committed here so the notebook runs without any download step.
-
-| File | What it is | Source |
+| # | Name | ID |
 |---|---|---|
-| `RAW_Satellite_Power_Panel1_Panel2_May2024.csv` | 1-minute CubeSat solar-array telemetry, 1 to 27 May 2024: panel voltages, currents, panel powers and total power (12 columns) | Supplied with the 307 course challenge |
-| `All_spaceweather_5M.xlsx`, sheet `goess_part_flux_P5M` | 5-minute GOES space-weather observations for the same window: proton and electron fluxes, solar-wind density, speed and temperature, SYM-H, ASY-H, AE/AL/AU indices and the interplanetary magnetic field | Supplied with the 307 course challenge (GOES particle-flux and field/plasma feed) |
+| 1 | Mohamed Essam sadik | 931260080 |
+| 2 | Malak Ahmed Rabie | 931250418 |
+| 3 | Karim Ayman Bakr | 931240258 |
 
-The two sources cover the same 1 to 27 May 2024 window at two different rates, which is the integration problem the
-challenge asks about.
+## What this project does
 
-## Results in one line
+The notebook forecasts the total solar-array output of a two-panel CubeSat five minutes ahead, using the
+satellite's own voltage and current telemetry together with the GOES space-weather measurements for the same
+window. It cleans and time-aligns the two sources, builds lagged, calendar and environmental features, splits the
+27 days chronologically into 60/20/20 train, validation and test blocks, and compares a persistence reference
+against a random forest and histogram gradient boosting, with a solar-history-only ablation to test whether the
+space-weather inputs add anything.
 
-The random forest predicts the held-out test block with **MAE 0.128 W against a 0.272 W persistence baseline**
-(2.9 % of the 4.43 W mean sunlit generation), and the space-weather finding is **negative**: once the 45-minute
-sunlit / 45-minute eclipse duty cycle is known, energetic particle flux, solar wind and the geomagnetic indices add
-nothing measurable to array output, so the storm of May 2024 leaves no detectable trace in the power record.
+The headline result is that the space environment does not help: persistence is the hardest model to beat at
+**MAE 0.652 W** on the test block, against **0.866 W** for the random forest and **1.009 W** for gradient boosting,
+and the storm days differ from the quiet days by only **+0.003 W (95% interval −0.005 to +0.010 W)**, so the
+May 2024 storm leaves no measurable trace in the array output.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `DAA_Notebook.ipynb` | The full analysis notebook: preparation, integration, features, models, evaluation, interpretation and the technical decision log |
+| `DAA_Final_Presentation.pptx` | The final presentation of the project |
+| `RAW_Satellite_Power_Panel1_Panel2_May2024.csv` | 1-minute CubeSat solar-array telemetry, 1 to 27 May 2024: raw channels, panel voltages, currents, panel powers and total power |
+| `All_spaceweather_5M.xlsx` | 5-minute GOES space-weather observations for the same window, sheet `goess_part_flux_P5M`: proton and electron fluxes, solar-wind plasma, geomagnetic indices and the interplanetary magnetic field |
 
 ## How to run
 
-Open the notebook in Colab and choose **Run all**. No installs and no downloads are needed: the two data files sit
-next to the notebook in the repository and the loader picks them up from there.
+The notebook is built for Google Colab and needs no installation.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mohamed-essam-eg/307-space-weather-solar-power/blob/main/307_Space_Weather_Solar_Power_Analysis.ipynb)
+```text
+1. Open DAA_Notebook.ipynb in Colab with the badge below.
+2. Run the first cell. It asks you to upload two files:
+       RAW_Satellite_Power_Panel1_Panel2_May2024.csv
+       All_spaceweather_5M.xlsx
+   Both are in this repository; download them first, then upload them when prompted.
+3. Choose Runtime > Run all, and let the notebook run top to bottom.
+```
 
-Runtime is about two minutes on a laptop CPU. Random seeds are fixed, so the results are reproducible. Locally the
-notebook needs `pandas`, `numpy`, `scipy`, `scikit-learn`, `matplotlib` and `openpyxl`.
+The last cell packages the result tables and downloads them as a ZIP.
 
-## What is in the notebook
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mohamed-essam-eg/307-space-weather-solar-power/blob/main/DAA_Notebook.ipynb)
 
-1. Problem statement and engineering context
-2. Data understanding, preparation and integration
-3. Feature engineering and algorithmic complexity
-4. Algorithm and model development (two references, three advanced models, chronological validation)
-5. Model evaluation and performance analysis
-6. Statistical validation and significance analysis
-7. Bonus: space weather versus solar power during the May 2024 storm
-8. Technical decision log
-9. Reproduction notes, limitations and references
+## Datasets
+
+Both files were supplied with the 307 course challenge and are committed here so the work can be re-run as it was
+submitted.
+
+- `RAW_Satellite_Power_Panel1_Panel2_May2024.csv` — 1-minute CubeSat solar-array telemetry for 1 to 27 May 2024, the
+  course challenge telemetry file.
+- `All_spaceweather_5M.xlsx` — 5-minute GOES space-weather observations for the same window, sheet
+  `goess_part_flux_P5M`. The workbook holds 8,641 rows, of which 868 carry no timestamp; those rows are kept in the
+  file but excluded from the time-based integration.
