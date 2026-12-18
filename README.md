@@ -1,7 +1,8 @@
 # Space Weather & Satellite Solar Array Telemetry Analytics
 
-**Course:** 307 Data Analysis and Algorithms
-**Challenge:** Space Weather & Satellite Solar Array Telemetry Analytics (May 2024)
+| Course | 307 Data Analysis and Algorithms |
+|---|---|
+| Challenge | Space Weather & Satellite Solar Array Telemetry Analytics (May 2024) |
 
 ## Team
 
